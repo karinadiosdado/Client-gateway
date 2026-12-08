@@ -1,21 +1,34 @@
-import { IsEnum, IsNumber, IsOptional, IsPositive } from 'class-validator';
-import { OrderStatus, OrderStatusList } from '../enum/order.enum.js';
-// importa el objeto real de js para usarlo como valor por defecto
-//importa como arreglo que usa class-validator para comparar valores 
-//import { OrderStatus } from 'src/generate/prisma/enums';
+import { Type } from 'class-transformer';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsInt,
+  IsOptional,
+  IsPositive,
+  Max,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import { OrderItemDto } from './order-item.dto.js';
 
 export class CreateOrderDto {
-    @IsNumber()
-    @IsPositive()
-    totalAmount: number;
+  @IsOptional()
+  @IsInt()
+  @IsPositive()
+  @Type(() => Number)
+  movieId?: number;
 
-    @IsNumber()
-    @IsPositive()
-    totalItem: number;
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(60)
+  @Type(() => Number)
+  rentalDays?: number;
 
-   @IsEnum(OrderStatusList, {
-    message: `Possible status values are ${(OrderStatusList).join(", ")}`,
-})
-@IsOptional()
-status: OrderStatus = OrderStatus.PENDING;
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemDto)
+  items?: OrderItemDto[];
 }

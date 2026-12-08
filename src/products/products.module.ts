@@ -1,19 +1,14 @@
 import { Module } from '@nestjs/common';
 import { ProductController } from './products.controller.js';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import {PRODUCT_SERVICE} from '../config/service.js'
 import { envs } from '../config/envs.js';
+import { NATS_SERVICE } from '../config/service.js';
+import { NatsModule } from '../transports/nats.module.js';
 
 @Module({
-  imports:[ClientsModule.register([
-      { name: PRODUCT_SERVICE, transport: Transport.TCP, options:{
-        host: envs.productsMicroserviceHost,
-        port: envs.productsMicroservicePort,
-      }
-
-
-      },
-    ]),],
+  imports:[
+        NatsModule
+    ],
   controllers: [ProductController],
   providers: [],
 })

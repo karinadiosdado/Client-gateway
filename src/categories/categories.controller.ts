@@ -12,20 +12,20 @@ import {
 } from '@nestjs/common';
 import { ClientProxy, RpcException } from '@nestjs/microservices';
 import { PaginationDto } from '../common/dto/pagination.dto.js';
-import { CATEGORIES_SERVICE } from '../config/service.js';
 import { catchError } from 'rxjs';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { UpdateCategoryDto } from './dto/update-category.dto.js';
+import { NATS_SERVICE } from '../config/service.js';
 
 @Controller('categories')
 export class CategoriesController {
   constructor(
-    @Inject(CATEGORIES_SERVICE) private readonly categoriesClient: ClientProxy,
+    @Inject(NATS_SERVICE) private readonly client: ClientProxy,
   ) {}
 
   @Post()
   create(@Body() createCategoryDto: CreateCategoryDto) {
-    return this.categoriesClient
+    return this.client
       .send({ cmd: 'create_category' }, createCategoryDto)
       .pipe(
         catchError((err) => {
@@ -36,7 +36,7 @@ export class CategoriesController {
 
   @Get()
   findAll(@Query() paginationDto: PaginationDto) {
-    return this.categoriesClient
+    return this.client
       .send({ cmd: 'find_all_categories' }, paginationDto)
       .pipe(
         catchError((err) => {
@@ -47,7 +47,7 @@ export class CategoriesController {
 
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.categoriesClient
+    return this.client
       .send({ cmd: 'find_one_category' }, { id })
       .pipe(
         catchError((err) => {
@@ -61,7 +61,7 @@ export class CategoriesController {
     @Param('id', ParseIntPipe) id: number,
     @Body() updateCategoryDto: UpdateCategoryDto,
   ) {
-    return this.categoriesClient
+    return this.client
       .send({ cmd: 'update_category' }, { ...updateCategoryDto, id })
       .pipe(
         catchError((err) => {
@@ -72,7 +72,7 @@ export class CategoriesController {
 
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
-    return this.categoriesClient
+    return this.client
       .send({ cmd: 'remove_category' }, { id })
       .pipe(
         catchError((err) => {
